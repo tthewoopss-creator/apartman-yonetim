@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="glass-panel p-8 rounded-3xl shadow-lg">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="fa-solid fa-box-archive text-gray-500"></i> Talep Arşivi
+            </h2>
+            <a href="{{ url_for('main.dashboard') }}" class="text-primary font-semibold hover:underline">
+                <i class="fa-solid fa-arrow-left"></i> Geri Dön
+            </a>
+        </div>
+
+        {% if issues %}
+        <div class="space-y-4">
+            {% for issue in issues %}
+            <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h4 class="font-bold text-gray-700">{{ issue.baslik }}</h4>
+                        <span class="text-xs font-medium px-2 py-1 rounded bg-gray-200 text-gray-600">{{ issue.tur
+                            }}</span>
+                        <span class="text-xs text-gray-400 ml-2">{{ issue.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                    <span
+                        class="text-xs font-bold text-green-600 bg-green-100 px-3 py-1 rounded-full flex items-center gap-1">
+                        <i class="fa-solid fa-check"></i> Çözüldü
+                    </span>
+                </div>
+                <p class="text-gray-600 text-sm mb-3">{{ issue.aciklama }}</p>
+                <div class="pt-3 border-t border-gray-200 flex justify-between text-xs text-gray-500">
+                    <span>Oluşturan: {{ issue.user.ad_soyad }} (Daire {{ issue.user.daire_no }})</span>
+                    <!-- Varsa çözüm tarihi -->
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <p class="text-gray-500">Arşivde kayıtlı talep bulunmamaktadır.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

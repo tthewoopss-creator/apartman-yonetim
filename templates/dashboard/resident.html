@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Sidebar / Quick Actions -->
+    <div class="md:col-span-1 space-y-6">
+        <div class="glass-panel p-6 rounded-2xl shadow-sm text-center">
+            <div
+                class="w-16 h-16 bg-gradient-to-tr from-primary to-violet-400 rounded-full mx-auto flex items-center justify-center text-white text-2xl font-bold shadow-lg mb-4">
+                {{ current_user.daire_no }}
+            </div>
+            <h2 class="text-xl font-bold text-gray-800">{{ current_user.ad_soyad }}</h2>
+            <p class="text-gray-500 mb-6">Daire Sakini</p>
+
+            <a href="{{ url_for('issues.new_issue') }}"
+                class="block w-full bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3 rounded-xl transition-all shadow-sm">
+                <i class="fa-solid fa-plus mr-2"></i> Yeni Talep Oluştur
+            </a>
+        </div>
+
+        <!-- Dues Status Card (New) -->
+        <div class="glass-panel p-6 rounded-2xl shadow-sm text-center">
+            <h3 class="text-lg font-bold text-gray-800 mb-2">Aidat Durumu</h3>
+            {% if total_debt > 0 %}
+            <div class="text-3xl font-bold text-red-500 mb-1">{{ total_debt }} TL</div>
+            <p class="text-xs text-red-400 font-medium mb-4">{{ unpaid_payments|length }} ödenmemiş aidat</p>
+            <a href="{{ url_for('dues.my_dues') }}"
+                class="block w-full bg-red-500 text-white font-bold py-2 rounded-xl hover:bg-red-600 transition-colors shadow-md shadow-red-200">
+                Hemen Öde
+            </a>
+            {% else %}
+            <div class="text-3xl font-bold text-secondary mb-1">0 TL</div>
+            <p class="text-xs text-gray-400 font-medium mb-4">Borcunuz bulunmuyor</p>
+            <a href="{{ url_for('dues.my_dues') }}"
+                class="block w-full bg-secondary text-white font-bold py-2 rounded-xl hover:bg-emerald-600 transition-colors shadow-md shadow-green-200">
+                Geçmiş Ödemeler
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:col-span-2 space-y-6">
+
+        <!-- Announcements -->
+        <div class="glass-panel p-6 rounded-2xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-pink-500"></i> Duyurular
+            </h3>
+            {% if announcements %}
+            <div class="space-y-4">
+                {% for ann in announcements %}
+                <div
+                    class="bg-gradient-to-r from-violet-50 to-white p-5 rounded-xl border border-violet-100 shadow-sm relative">
+                    <div class="flex justify-between items-start">
+                        <h4 class="font-bold text-gray-800 text-lg">{{ ann.baslik }}</h4>
+                        <span class="text-xs text-gray-400">{{ ann.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                    <p class="text-gray-600 mt-2">{{ ann.icerik }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Henüz yayınlanmış bir duyuru yok.</p>
+            {% endif %}
+        </div>
+
+        <!-- My Issues -->
+        <div class="glass-panel p-6 rounded-2xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Taleplerim</h3>
+            {% if my_issues %}
+            <div class="space-y-3">
+                {% for issue in my_issues %}
+                <div class="flex justify-between items-center p-4 bg-white rounded-xl border border-gray-100">
+                    <div>
+                        <h5 class="font-bold text-gray-800">{{ issue.baslik }}</h5>
+                        <p class="text-xs text-gray-500">{{ issue.created_at.strftime('%d.%m.%Y') }}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold
+                            {% if issue.durum == 'Çözüldü' %} bg-green-100 text-green-600 
+                            {% elif issue.durum == 'İşleme Alındı' %} bg-blue-100 text-blue-600
+                            {% else %} bg-yellow-100 text-yellow-600 {% endif %}">
+                        {{ issue.durum }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-400">Henüz bir talep oluşturmadınız.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

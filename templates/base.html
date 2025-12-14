@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apartman Yönetim Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#8B5CF6', // Violet
+                        secondary: '#10B981', // Emerald
+                        softbg: '#F3F4F6',
+                        glass: 'rgba(255, 255, 255, 0.7)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #F9FAFB;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="{{ url_for('main.index') }}" class="text-2xl font-bold text-primary flex items-center gap-2">
+                <i class="fa-solid fa-building"></i> ApartmanPortal
+            </a>
+
+            <div class="flex items-center gap-4">
+                {% if current_user.is_authenticated %}
+                <!-- Notifications -->
+                <div class="relative group">
+                    <button onclick="markNotificationsRead()"
+                        class="relative p-2 text-gray-600 hover:text-primary transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        {% if unread_count > 0 %}
+                        <span id="notif-badge"
+                            class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-red-100 transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full">{{
+                            unread_count }}</span>
+                        {% endif %}
+                    </button>
+
+                    <!-- Dropdown -->
+                    <div
+                        class="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 hidden group-hover:block z-50">
+                        <div class="p-4 border-b border-gray-50 flex justify-between items-center">
+                            <h4 class="font-bold text-gray-800">Bildirimler</h4>
+                            <span class="text-xs text-gray-400">{{ unread_count }} okunmamış</span>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto">
+                            {% if notifications %}
+                            {% for notif in notifications %}
+                            <div
+                                class="p-3 border-b border-gray-50 hover:bg-gray-50 transition-colors {{ 'bg-blue-50/50' if not notif.okundu_mu else '' }}">
+                                <p class="text-sm text-gray-600">{{ notif.mesaj }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ notif.created_at.strftime('%d.%m %H:%M') }}</p>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="p-4 text-center text-gray-400 text-sm">Bildiriminiz yok.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <span class="hidden md:inline text-sm font-medium text-gray-600">
+                    Hoşgeldin, {{ current_user.ad_soyad }}
+                </span>
+                <a href="{{ url_for('auth.logout') }}"
+                    class="px-4 py-2 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition-colors text-sm font-semibold">
+                    Çıkış Yap
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}"
+                    class="text-gray-600 hover:text-primary transition-colors font-medium">Giriş</a>
+                <a href="{{ url_for('auth.register') }}"
+                    class="px-5 py-2 rounded-full bg-primary text-white shadow-lg hover:shadow-xl hover:bg-violet-600 transition-all font-semibold">Kayıt
+                    Ol</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mx-auto px-4 mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="p-4 mb-4 rounded-xl border-l-4 shadow-sm flex items-center justify-between
+                        {% if category == 'error' %} bg-red-50 border-red-500 text-red-700
+                        {% elif category == 'success' %} bg-green-50 border-green-500 text-green-700
+                        {% else %} bg-blue-50 border-blue-500 text-blue-700 {% endif %}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()" class="text-lg opacity-50 hover:opacity-100">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white py-6 mt-auto border-t border-gray-100">
+        <div class="container mx-auto px-4 text-center text-gray-400 text-sm">
+            &copy; 2024 Apartman Yönetim Sistemi. Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+    <script>
+        function markNotificationsRead() {
+            const badge = document.getElementById('notif-badge');
+            if (badge) badge.classList.add('hidden');
+            fetch("{{ url_for('notifications.mark_read') }}", {
+                method: "POST", headers: { "Content-Type": "application/json" }
+            }).catch(console.error);
+        }
+    </script>
+</body>
+
+</html>

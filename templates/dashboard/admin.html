@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Sidebar / Stats -->
+    <div class="md:col-span-1 space-y-6">
+        <div class="glass-panel p-6 rounded-2xl shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Apartman Durumu</h3>
+            <div class="space-y-4">
+                <div class="bg-violet-50 p-4 rounded-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Bekleyen Kayıt</p>
+                        <p class="text-2xl font-bold text-primary">{{ pending_users|length if pending_users else 0 }}
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-user-clock text-2xl text-primary/50"></i>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-xl flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Açık Talepler</p>
+                        <p class="text-2xl font-bold text-orange-500">{{ active_issues|length if active_issues else 0 }}
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-triangle-exclamation text-2xl text-orange-500/50"></i>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="text-lg font-bold text-gray-800 mb-4">Hızlı İşlemler</h3>
+        <div class="space-y-3">
+            <a href="{{ url_for('dues.manage') }}"
+                class="block w-full bg-white border border-gray-200 text-gray-700 hover:border-primary hover:text-primary font-semibold py-3 px-4 rounded-xl transition-all shadow-sm flex items-center gap-3">
+                <i class="fa-solid fa-wallet text-secondary"></i> Aidat Yönetimi
+            </a>
+            <a href="{{ url_for('admin.archive') }}"
+                class="block w-full bg-white border border-gray-200 text-gray-700 hover:border-primary hover:text-primary font-semibold py-3 px-4 rounded-xl transition-all shadow-sm flex items-center gap-3">
+                <i class="fa-solid fa-box-archive text-gray-500"></i> Talep Arşivi
+            </a>
+        </div>
+
+        <h3 class="text-lg font-bold text-gray-800 mb-4 mt-6">Duyuru Yayınla</h3>
+        <form action="{{ url_for('admin.create_announcement') }}" method="POST">
+            <input type="text" name="baslik" placeholder="Başlık"
+                class="w-full mb-3 px-4 py-2 rounded-xl border border-gray-200 focus:border-primary outline-none"
+                required>
+            <textarea name="icerik" rows="3" placeholder="İçerik..."
+                class="w-full mb-3 px-4 py-2 rounded-xl border border-gray-200 focus:border-primary outline-none"
+                required></textarea>
+            <button type="submit"
+                class="w-full bg-primary text-white py-2 rounded-xl font-semibold hover:bg-violet-600 transition-colors">Yayınla</button>
+        </form>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="md:col-span-2 space-y-6">
+
+    <!-- Pending Users -->
+    {% if pending_users %}
+    <div class="glass-panel p-6 rounded-2xl shadow-sm border-l-4 border-yellow-400">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-yellow-500"></i> Onay Bekleyenler
+        </h3>
+        <div class="space-y-3">
+            {% for user in pending_users %}
+            <div class="bg-white p-4 rounded-xl border border-gray-100 flex justify-between items-center shadow-sm">
+                <div>
+                    <p class="font-bold text-gray-800">{{ user.ad_soyad }}</p>
+                    <p class="text-sm text-gray-500">Daire: {{ user.daire_no }} | {{ user.email }}</p>
+                </div>
+                <form action="{{ url_for('admin.approve_user', user_id=user.id) }}" method="POST">
+                    <button type="submit"
+                        class="bg-green-100 text-green-600 px-4 py-2 rounded-lg font-bold hover:bg-green-200 transition-colors">Onayla</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Issues -->
+    <div class="glass-panel p-6 rounded-2xl shadow-sm">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-list text-gray-600"></i> Gelen Talepler
+        </h3>
+        {% if active_issues %}
+        <div class="space-y-4">
+            {% for issue in active_issues %}
+            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h4 class="font-bold text-gray-800">{{ issue.baslik }}</h4>
+                        <span class="text-xs font-medium px-2 py-1 rounded bg-gray-100 text-gray-500">{{ issue.tur
+                            }}</span>
+                        <span class="text-xs text-gray-400 ml-2">{{ issue.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                    <span class="text-sm font-bold text-orange-500 bg-orange-50 px-3 py-1 rounded-full">{{
+                        issue.durum }}</span>
+                </div>
+                <p class="text-gray-600 text-sm mb-4">{{ issue.aciklama }}</p>
+                <div class="flex justify-between items-center border-t pt-3 border-gray-50">
+                    <p class="text-sm text-gray-500 font-medium">{{ issue.user.ad_soyad }} (Daire {{
+                        issue.user.daire_no }})</p>
+                    <form action="{{ url_for('admin.resolve_issue', issue_id=issue.id) }}" method="POST">
+                        <button type="submit"
+                            class="bg-indigo-50 text-indigo-600 px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-indigo-100 transition-colors">
+                            <i class="fa-solid fa-check"></i> Çözüldü
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-4">Bekleyen talep yok.</p>
+        {% endif %}
+    </div>
+</div>
+</div>
+{% endblock %}
